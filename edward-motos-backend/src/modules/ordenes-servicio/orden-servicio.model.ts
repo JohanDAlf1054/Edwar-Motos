@@ -105,6 +105,17 @@ const cobroServicioTecnico = new Schema({
     valor: { type: Number, required: true, validate: buildMinIntegerValidator(1) },
 });
 
+// Historial de cambios de estado de la orden y de sus procedimientos (versión preliminar: vive en la orden)
+const cambioOrden = new Schema({
+    fecha: { type: Date, required: true, default: Date.now },
+    tipo: { type: String, enum: ['ORDEN', 'PROCEDIMIENTO'], required: true },
+    procedimiento: { type: String, maxlength: 120 },
+    estadoAnterior: { type: String, required: true },
+    estadoNuevo: { type: String, required: true },
+    usuario: { type: usuarioCopia, required: true },
+    motivo: { type: String, maxlength: 500 },
+}, { _id: false });
+
 const ordenServicioSchema = new Schema({
     numeroOrden: { type: String, required: true, match: /^OS-[0-9]{4}-[0-9]{4,}$/ },
     cliente: { type: clienteCopia, required: true },
@@ -131,6 +142,7 @@ const ordenServicioSchema = new Schema({
     },
     repuestosUtilizados: { type: [repuestoUtilizado], default: [] },
     cobrosServicioTecnico: { type: [cobroServicioTecnico], default: [] },
+    historial: { type: [cambioOrden], default: [] },
 }, { collection: 'ordenes_servicio', versionKey: 'version', optimisticConcurrency: true });
 
 export type OrdenServicioDoc = InferSchemaType<typeof ordenServicioSchema>;

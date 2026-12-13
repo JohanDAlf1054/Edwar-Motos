@@ -66,18 +66,18 @@ describe('createV1Router', () => {
     // Esta lista es el inventario de rutas que modifican datos y no exigen el token anti-CSRF (HT-11). Las que
     // se usan sin sesión (el inicio de sesión y la recuperación de contraseña) se declaran aquí y en
     // RUTAS_SIN_CSRF a propósito: una exención nueva no puede pasar inadvertida en una revisión.
-    it('hoy ninguna ruta está exenta del token anti-CSRF', () => {
-        expect(RUTAS_SIN_CSRF).toEqual([]);
+    it('solo el inicio de sesión está exento del token anti-CSRF', () => {
+        expect(RUTAS_SIN_CSRF).toEqual([{ metodo: 'POST', ruta: '/api/v1/auth/login' }]);
     });
 
     // La zona protegida ya trae el router de usuarios; las rutas de dominio llegan con sus historias y cada una
     // declara su permiso (autorizacion.arquitectura.test.ts recorre todas)
-    it('la zona protegida trae montado solo el router de usuarios, con GET /me', () => {
+    it('la zona protegida monta los routers de usuarios, catálogos, clientes, vehículos y órdenes', () => {
         const { protegido } = createV1Router();
         const capas = protegido.stack as CapaDeRouter[];
 
-        expect(capas).toHaveLength(1);
-        expect(listRoutes(capas[0]?.handle as unknown as Router)).toEqual(['GET /me']);
+        expect(capas).toHaveLength(5);
+        expect(listRoutes(capas[0]?.handle as unknown as Router)).toContain('GET /me');
     });
 
     it('listRoutes ve las rutas registradas, para que la prueba anterior no pase en vacío', () => {

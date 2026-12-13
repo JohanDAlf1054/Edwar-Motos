@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ataque": "vitest run --config vitest.ataque.config.ts",
+    "seed:demo": "tsx --env-file=.env src/scripts/seed-demo.ts",
     "db:check-mongo": "tsx --env-file=.env src/scripts/check-mongo-transaction.ts"
   },
   "keywords": [],

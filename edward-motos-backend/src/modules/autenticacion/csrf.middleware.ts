@@ -18,7 +18,7 @@ export interface RutaSinCsrf {
  * viejas o corruptas debe poder entrar. Es una lista cerrada y vacía hoy: cada historia que agrega una ruta así
  * la declara aquí a propósito, y `routes.test.ts` fija su contenido para que no crezca sin que se note.
  */
-export const RUTAS_SIN_CSRF: readonly RutaSinCsrf[] = Object.freeze([]);
+export const RUTAS_SIN_CSRF: readonly RutaSinCsrf[] = Object.freeze([{ metodo: 'POST', ruta: '/api/v1/auth/login' }]);
 
 /** Métodos que no modifican datos y por eso no exigen el token anti-CSRF. Cualquier otro método sí lo exige. */
 const METODOS_SEGUROS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);

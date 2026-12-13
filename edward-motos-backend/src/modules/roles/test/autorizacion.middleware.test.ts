@@ -78,12 +78,12 @@ function buildApp() {
         logger: createCapturedLogger().logger,
         healthChecks: { postgresql: async () => {}, mongodb: async () => {} },
         extraProtectedRoutes: (router) => {
-            router.get('/clientes', requirePermission('CLIENTES', 'VER'), (_req, res) => {
+            router.get('/prueba-clientes', requirePermission('CLIENTES', 'VER'), (_req, res) => {
                 controlador();
                 res.json({ ok: 'clientes' });
             });
             router.post(
-                '/clientes',
+                '/prueba-clientes',
                 requirePermission('CLIENTES', 'CREAR'),
                 validateRequest({ body: z.strictObject({ nombre: z.string().min(3) }) }),
                 (_req, res) => {
@@ -91,15 +91,15 @@ function buildApp() {
                     res.status(201).json({ creado: true });
                 },
             );
-            router.get('/ordenes', requirePermission('ORDENES_SERVICIO', 'VER'), (_req, res) => {
+            router.get('/prueba-ordenes', requirePermission('ORDENES_SERVICIO', 'VER'), (_req, res) => {
                 controlador();
                 res.json({ ok: 'ordenes' });
             });
-            router.get('/marcas', requirePermission('MARCAS', 'VER'), (_req, res) => {
+            router.get('/prueba-marcas', requirePermission('MARCAS', 'VER'), (_req, res) => {
                 controlador();
                 res.json({ ok: 'marcas' });
             });
-            router.get('/repuestos', requirePermission('ORDENES_SERVICIO', 'GESTIONAR_REPUESTOS'), (_req, res) => {
+            router.get('/prueba-repuestos', requirePermission('ORDENES_SERVICIO', 'GESTIONAR_REPUESTOS'), (_req, res) => {
                 controlador();
                 res.json({ ok: 'repuestos' });
             });
@@ -137,7 +137,7 @@ describe('requirePermission: con permiso', () => {
         const { app, controlador } = buildApp();
         const { cookie } = await createLoggedInUser(['CLIENTES:VER']);
 
-        const respuesta = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
+        const respuesta = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
 
         expect(respuesta.status).toBe(200);
         expect(respuesta.body).toEqual({ ok: 'clientes' });
@@ -149,7 +149,7 @@ describe('requirePermission: con permiso', () => {
         const { cookieConCsrf, csrf } = await createLoggedInUser(['CLIENTES:CREAR']);
 
         const respuesta = await request(app)
-            .post('/api/v1/clientes')
+            .post('/api/v1/prueba-clientes')
             .set('Cookie', cookieConCsrf)
             .set(ENCABEZADO_CSRF, csrf)
             .send({ nombre: 'Ana' });
@@ -162,7 +162,7 @@ describe('requirePermission: con permiso', () => {
         const { app } = buildApp();
         const { cookie } = await createLoggedInUser(['CLIENTES:VER'], { estado: 'INACTIVO' });
 
-        const respuesta = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
+        const respuesta = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
 
         expect(respuesta.status).toBe(200);
     });
@@ -173,7 +173,7 @@ describe('requirePermission: sin permiso', () => {
         const { app, controlador } = buildApp();
         const { cookie } = await createLoggedInUser(['CLIENTES:EDITAR']);
 
-        const respuesta = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
+        const respuesta = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
 
         expect(respuesta.status).toBe(403);
         expect(respuesta.body).toEqual({ codigo: 'SIN_PERMISO', mensaje: MENSAJE_SIN_PERMISO });
@@ -185,7 +185,7 @@ describe('requirePermission: sin permiso', () => {
         const { app, controlador } = buildApp();
         const { cookie } = await createLoggedInUser([]);
 
-        for (const ruta of ['/clientes', '/ordenes', '/marcas', '/repuestos']) {
+        for (const ruta of ['/prueba-clientes', '/prueba-ordenes', '/prueba-marcas', '/prueba-repuestos']) {
             const respuesta = await request(app).get(`/api/v1${ruta}`).set('Cookie', cookie);
             expect(respuesta.status, ruta).toBe(403);
         }
@@ -196,16 +196,16 @@ describe('requirePermission: sin permiso', () => {
         const { app } = buildApp();
         const { cookie } = await createLoggedInUser(['MARCAS:VER']);
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
-        expect((await request(app).get('/api/v1/marcas').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-marcas').set('Cookie', cookie)).status).toBe(200);
     });
 
     it('dos rutas con permisos distintos dan el mismo cuerpo, sin nombrar el permiso ni el rol', async () => {
         const { app } = buildApp();
         const { cookie } = await createLoggedInUser([]);
 
-        const uno = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
-        const otro = await request(app).get('/api/v1/repuestos').set('Cookie', cookie);
+        const uno = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
+        const otro = await request(app).get('/api/v1/prueba-repuestos').set('Cookie', cookie);
 
         expect(uno.body).toEqual(otro.body);
         const texto = JSON.stringify(uno.body);
@@ -217,7 +217,7 @@ describe('requirePermission: sin permiso', () => {
         const { cookieConCsrf, csrf } = await createLoggedInUser(['CLIENTES:VER']);
 
         const respuesta = await request(app)
-            .post('/api/v1/clientes')
+            .post('/api/v1/prueba-clientes')
             .set('Cookie', cookieConCsrf)
             .set(ENCABEZADO_CSRF, csrf)
             .send({ nombre: 'Ana' });
@@ -246,12 +246,12 @@ describe('requirePermission: sin permiso', () => {
         const cookie = `${COOKIE_TOKEN_ACCESO}=${token}`;
 
         const get = await request(app)
-            .get('/api/v1/clientes?permisos=CLIENTES:VER&rol=Administrador')
+            .get('/api/v1/prueba-clientes?permisos=CLIENTES:VER&rol=Administrador')
             .set('Cookie', cookie)
             .set('X-Permisos', 'CLIENTES:VER')
             .set('X-Rol', 'Administrador');
         const post = await request(app)
-            .post('/api/v1/clientes')
+            .post('/api/v1/prueba-clientes')
             .set('Cookie', `${cookie}; ${COOKIE_TOKEN_CSRF}=${csrf}`)
             .set(ENCABEZADO_CSRF, csrf)
             .send({ nombre: 'Ana', permisos: ['CLIENTES:CREAR'], rol: 'Administrador' });
@@ -271,7 +271,7 @@ describe('requirePermission: roles predeterminados de la semilla', () => {
                 .filter(isTechnicianDefaultPermission)
                 .map((p) => `${p.modulo}:${p.accion}` as ClavePermiso),
         );
-        const rutas = ['/ordenes', '/marcas', '/repuestos'];
+        const rutas = ['/prueba-ordenes', '/prueba-marcas', '/prueba-repuestos'];
 
         const delAdministrador = await Promise.all(
             rutas.map(async (ruta) => (await request(app).get(`/api/v1${ruta}`).set('Cookie', administrador.cookie)).status),
@@ -289,7 +289,7 @@ describe('orden de la cadena: autenticar, autorizar, validar', () => {
     it('sin token responde 401 y no 403', async () => {
         const { app, controlador } = buildApp();
 
-        const respuesta = await request(app).get('/api/v1/clientes');
+        const respuesta = await request(app).get('/api/v1/prueba-clientes');
 
         expect(respuesta.status).toBe(401);
         expect(respuesta.body.codigo).toBe('NO_AUTENTICADO');
@@ -304,7 +304,7 @@ describe('orden de la cadena: autenticar, autorizar, validar', () => {
             data: { activa: false, fechaCierre: new Date(), motivoCierre: 'CIERRE_MANUAL' },
         });
 
-        const respuesta = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
+        const respuesta = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
 
         expect(respuesta.status).toBe(401);
     });
@@ -314,7 +314,7 @@ describe('orden de la cadena: autenticar, autorizar, validar', () => {
         const { cookieConCsrf, csrf } = await createLoggedInUser([]);
 
         const respuesta = await request(app)
-            .post('/api/v1/clientes')
+            .post('/api/v1/prueba-clientes')
             .set('Cookie', cookieConCsrf)
             .set(ENCABEZADO_CSRF, csrf)
             .send({ nombre: 'x', otro: 1 });
@@ -328,7 +328,7 @@ describe('orden de la cadena: autenticar, autorizar, validar', () => {
         const { cookieConCsrf, csrf } = await createLoggedInUser(['CLIENTES:CREAR']);
 
         const respuesta = await request(app)
-            .post('/api/v1/clientes')
+            .post('/api/v1/prueba-clientes')
             .set('Cookie', cookieConCsrf)
             .set(ENCABEZADO_CSRF, csrf)
             .send({ nombre: 'x' });
@@ -356,38 +356,38 @@ describe('cambios de rol y de permisos', () => {
     it('quitar un permiso al rol: la siguiente petición con el mismo token da 403', async () => {
         const { app } = buildApp();
         const { cookie, rolId } = await createLoggedInUser(['CLIENTES:VER']);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
 
         await prisma.rolPermiso.deleteMany({ where: { rolId: BigInt(rolId) } });
         invalidateRolePermissions(rolId);
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
     });
 
     it('agregar un permiso al rol: la siguiente petición con el mismo token se procesa', async () => {
         const { app } = buildApp();
         const { cookie, rolId } = await createLoggedInUser([]);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
 
         const donante = await createTestRole(prisma, { permisos: ['CLIENTES:VER'] });
         const permiso = await prisma.rolPermiso.findFirstOrThrow({ where: { rolId: BigInt(donante) } });
         await prisma.rolPermiso.create({ data: { rolId: BigInt(rolId), permisoId: permiso.permisoId } });
         invalidateRolePermissions(rolId);
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
     });
 
     it('cambiar el rol del usuario a uno sin el permiso: la siguiente petición da 403', async () => {
         const { app } = buildApp();
         const { cookie, usuarioId } = await createLoggedInUser(['CLIENTES:VER']);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
 
         const sinPermiso = await createTestRole(prisma, { permisos: ['MARCAS:VER'] });
         await prisma.usuario.update({ where: { id: BigInt(usuarioId) }, data: { rolId: BigInt(sinPermiso) } });
         invalidateUserPermissions(usuarioId);
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
-        expect((await request(app).get('/api/v1/marcas').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-marcas').set('Cookie', cookie)).status).toBe(200);
     });
 
     it('quitar un permiso al rol aplica también a otro usuario del mismo rol que ya había sido atendido', async () => {
@@ -398,14 +398,14 @@ describe('cambios de rol y de permisos', () => {
             const otraSesion = await createTestSession(prisma, otroUsuarioId);
             return `${COOKIE_TOKEN_ACCESO}=${await signAccessToken({ usuarioId: otroUsuarioId, sesionId: otraSesion })}`;
         })();
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', uno.cookie)).status).toBe(200);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', sesionOtro)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', uno.cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', sesionOtro)).status).toBe(200);
 
         await prisma.rolPermiso.deleteMany({ where: { rolId: BigInt(uno.rolId) } });
         invalidateRolePermissions(uno.rolId);
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', uno.cookie)).status).toBe(403);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', sesionOtro)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', uno.cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', sesionOtro)).status).toBe(403);
     });
 
     it('un cambio directo en la base, sin invalidar, aplica a los 60 segundos y no antes', async () => {
@@ -413,14 +413,14 @@ describe('cambios de rol y de permisos', () => {
         const { cookie, rolId } = await createLoggedInUser(['CLIENTES:VER']);
         vi.useFakeTimers({ toFake: ['Date'] });
         const inicio = Date.now();
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
 
         await prisma.rolPermiso.deleteMany({ where: { rolId: BigInt(rolId) } });
 
         vi.setSystemTime(inicio + 30_000);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
         vi.setSystemTime(inicio + 61_000);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
     });
 
     it('un cambio en la base antes de la primera petición se ve en la primera petición', async () => {
@@ -429,7 +429,7 @@ describe('cambios de rol y de permisos', () => {
 
         await prisma.rolPermiso.deleteMany({ where: { rolId: BigInt(rolId) } });
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(403);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(403);
     });
 });
 
@@ -439,7 +439,7 @@ describe('fallos al leer los permisos', () => {
         const { cookie } = await createLoggedInUser(['CLIENTES:VER']);
         vi.spyOn(prisma.rol, 'findFirst').mockRejectedValueOnce(new Error('conexión caída'));
 
-        const respuesta = await request(app).get('/api/v1/clientes').set('Cookie', cookie);
+        const respuesta = await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie);
 
         expect(respuesta.status).toBe(500);
         expect(respuesta.body.codigo).toBe('ERROR_INTERNO');
@@ -452,8 +452,8 @@ describe('fallos al leer los permisos', () => {
         const { cookie } = await createLoggedInUser(['CLIENTES:VER']);
         vi.spyOn(prisma.rol, 'findFirst').mockRejectedValueOnce(new Error('conexión caída'));
 
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(500);
-        expect((await request(app).get('/api/v1/clientes').set('Cookie', cookie)).status).toBe(200);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(500);
+        expect((await request(app).get('/api/v1/prueba-clientes').set('Cookie', cookie)).status).toBe(200);
     });
 
     it('una ruta que no pasó por requireAuth responde 500 y no se autoriza', async () => {

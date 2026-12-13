@@ -483,8 +483,8 @@ describe('requireCsrf con rutas exentas', () => {
         expect(res.status).toBe(403);
     });
 
-    it('la lista de la API está vacía y congelada: ninguna ruta está exenta hasta que una historia la declare', () => {
-        expect(RUTAS_SIN_CSRF).toEqual([]);
+    it('la lista de la API solo exime el inicio de sesión y está congelada', () => {
+        expect(RUTAS_SIN_CSRF).toEqual([{ metodo: 'POST', ruta: '/api/v1/auth/login' }]);
         expect(Object.isFrozen(RUTAS_SIN_CSRF)).toBe(true);
     });
 });

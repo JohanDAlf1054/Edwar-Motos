@@ -1,0 +1,306 @@
+/* Estructura de la aplicación (menú lateral, encabezados y navegación inferior) del prototipo de Claude Design. */
+.em {
+  min-height: 100vh;
+}
+a {
+  color: inherit;
+}
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+.sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background: var(--side);
+  border-right: 1px solid var(--side-bd);
+  display: flex;
+  flex-direction: column;
+}
+.side-top {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+}
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  color: #141414;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.logo-s {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 12px 24px;
+}
+.nav-x {
+  opacity: 0.55;
+}
+.main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hdr {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.hdr h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hdr-m {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.hdr-m h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sep-v {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  margin: 0 8px;
+}
+.bnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  background: var(--side);
+  border-top: 1px solid var(--side-bd);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pg {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1600px;
+}
+.pg-h {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.pg-h h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.t2 {
+  color: var(--text-2);
+}
+.t3 {
+  color: var(--text-3);
+}
+.small {
+  font-size: 13px;
+}
+.b {
+  font-weight: 600;
+}
+.m0 {
+  margin: 0;
+}
+.brk {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.ell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.dlg h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.dlg p {
+  margin: 0;
+}
+.toast-c {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.tw .thead {
+  background: var(--muted);
+  border-radius: 12px 12px 0 0;
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.spin {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-2);
+}
+.fld .help {
+  margin-top: -2px;
+}
+.req::after {
+  content: ' *';
+  color: var(--error);
+}
+.lg {
+  min-height: 100vh;
+  display: flex;
+  background: var(--bg);
+}
+.lg-brand {
+  background: #141414;
+  color: #fff;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lg-form {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+.lg-box {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.lg-box h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+.rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+.rules .ok {
+  color: var(--ok-fg);
+}
+.total-row {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.big {
+  font-size: 28px;
+  font-weight: 700;
+}
+@media (max-width: 1023.98px) {
+  .pg-h h2 {
+    font-size: 22px;
+  }
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+.ico-in {
+  transform: none;
+}
+.lg-top {
+  display: flex;
+}
+
+.stsel select {
+  padding-left: 14px;
+}
+.tw {
+  position: relative;
+}

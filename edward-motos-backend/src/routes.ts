@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { requireAuth, requireCsrf } from './modules/autenticacion/index.js';
 import { createUsuariosRouter } from './modules/usuarios/index.js';
+import { createAuthRouter } from './modules/autenticacion/auth.routes.js';
+import { createCatalogosRouter } from './modules/catalogos/catalogo.routes.js';
+import { createClientesRouter } from './modules/clientes/index.js';
+import { createOrdenesRouter } from './modules/ordenes-servicio/index.js';
+import { createVehiculosRouter } from './modules/vehiculos/index.js';
 
 /** Los routers de la versión 1 de la API: el que se monta en `/api/v1` y las dos zonas donde se registran las rutas. */
 export interface V1Routers {
@@ -39,9 +44,14 @@ export function createV1Router(): V1Routers {
     const router = Router();
 
     router.use(requireCsrf);
+    publico.use(createAuthRouter());
     router.use(publico);
     router.use(requireAuth);
     protegido.use(createUsuariosRouter());
+    protegido.use(createCatalogosRouter());
+    protegido.use(createClientesRouter());
+    protegido.use(createVehiculosRouter());
+    protegido.use(createOrdenesRouter());
     router.use(protegido);
 
     return { router, publico, protegido };

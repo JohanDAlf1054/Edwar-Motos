@@ -11,3 +11,7 @@ export * from './comunes/paginacion.js';
 export * from './comunes/texto.js';
 export * from './roles/autorizacion.constantes.js';
 export * from './usuarios/perfil.schemas.js';
+export * from './autenticacion/login.schemas.js';
+export * from './clientes/cliente.schemas.js';
+export * from './vehiculos/vehiculo.schemas.js';
+export * from './ordenes/orden.schemas.js';

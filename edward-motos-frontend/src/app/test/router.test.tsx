@@ -7,14 +7,14 @@ import { createQueryClient } from '../query-client.ts'
 import { appRoutes, createAppRouter } from '../router.tsx'
 
 describe('appRoutes', () => {
-  it('la ruta «/» muestra la página de salud', async () => {
+  it('la ruta «/salud» muestra la página de salud', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
         new Response(JSON.stringify({ estado: 'ok', servicios: { postgresql: 'ok', mongodb: 'ok' } })),
       ),
     )
-    const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] })
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/salud'] })
 
     render(
       <QueryClientProvider client={createQueryClient()}>
@@ -46,12 +46,12 @@ describe('appRoutes (direcciones inexistentes)', () => {
 })
 
 describe('createAppRouter', () => {
-  it('crea un enrutador cuya ruta envolvente contiene «/» y «*»', () => {
+  it('crea un enrutador cuya ruta envolvente contiene «/login» y «*»', () => {
     const router = createAppRouter()
 
     // No se fija la lista completa: en desarrollo hay además rutas de demostración entre las dos
     const paths = router.routes[0].children?.map((route) => route.path) ?? []
-    expect(paths[0]).toBe('/')
+    expect(paths[0]).toBe('/login')
     expect(paths.at(-1)).toBe('*')
     router.dispose()
   })

@@ -6,14 +6,19 @@ import './index.css'
 import '@/lib/configure-zod.ts'
 import { createQueryClient } from '@/app/query-client.ts'
 import { createAppRouter } from '@/app/router.tsx'
+import { ToastProvider } from '@/components/app/ui.tsx'
+import { applyStoredTheme } from '@/lib/tema.ts'
 
 const queryClient = createQueryClient()
 const router = createAppRouter()
+applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </QueryClientProvider>
   </StrictMode>,
 )

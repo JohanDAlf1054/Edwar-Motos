@@ -1,3 +1,4 @@
-// Frontera pública del módulo de usuarios: otro módulo importa solo desde aquí. Por ahora exporta el router
-// (`GET /me`); las rutas de gestión de usuarios llegan con HU-020 y siguientes.
+// Frontera pública del módulo de usuarios: otro módulo importa solo desde aquí.
 export { createUsuariosRouter } from './usuario.routes.js';
+export { hashPassword, verifyPassword } from './contrasena.js';
+export { findTechnicianById, findUserNames } from './usuario.service.js';

@@ -143,8 +143,8 @@ describe('toda ruta protegida declara su autorización', () => {
         expect(rutas).toContainEqual({ metodo: 'GET', ruta: '/me', declaraAutorizacion: true });
     });
 
-    it('las rutas públicas no se revisan aquí: no existe ninguna hoy y el inventario lo fija routes.test.ts', () => {
-        expect(walkRoutes(createV1Router().publico)).toEqual([]);
+    it('las rutas públicas no se revisan aquí: son las tres de la sesión', () => {
+        expect(walkRoutes(createV1Router().publico)).toHaveLength(3);
     });
 });
 
