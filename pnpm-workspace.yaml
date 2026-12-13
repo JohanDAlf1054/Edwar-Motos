@@ -1,0 +1,11 @@
+packages:
+  - edward-motos-frontend
+  - edward-motos-backend
+  - packages/*
+  - e2e
+allowBuilds:
+  # argon2 trae binarios precompilados: no necesita compilar al instalarse
+  argon2: false
+  esbuild: false
+  prisma: true
+  "@prisma/engines": true

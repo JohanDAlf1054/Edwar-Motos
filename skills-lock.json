@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
+    "mongodb-schema-design": {
+      "source": "mongodb/agent-skills",
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "sourceType": "github",
+      "skillPath": "skills/mongodb-schema-design/SKILL.md",
+      "computedHash": "da7d7c64696a992fcbb34146daf319a9cc9dffa4fa9ad21457a937c68c32f55e"
+    },
+    "supabase-postgres-best-practices": {
+      "source": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "sourceType": "github",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
+    },
+    "web-testing": {
+      "source": "mrgoonie/claudekit-skills",
+      "commit": "80113d86bc4407f105af40a2c4ea58194f7c370a",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/web-testing/SKILL.md",
+      "computedHash": "8d02df1706a55c8a79fbb6f5d7813f4495ce2436e5e7c3dd2340cda7307782d9"
+    }
+  }
+}

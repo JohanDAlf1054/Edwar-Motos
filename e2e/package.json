@@ -1,0 +1,27 @@
+{
+    "name": "@edwar-motos/e2e",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Pruebas de extremo a extremo (Playwright) de Edwar Motos, en ancho de escritorio y de celular",
+    "scripts": {
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
+        "check:historias": "tsx scripts/check-historias.ts",
+        "e2e": "playwright test",
+        "e2e:ui": "playwright test --ui",
+        "e2e:report": "playwright show-report",
+        "e2e:install": "playwright install chromium",
+        "test:ataque": "playwright test --config playwright.ataque.config.ts",
+        "test:ataque:unit": "vitest run --config vitest.ataque.config.ts",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.65.1",
+        "@types/node": "^24.19.4",
+        "@vitest/coverage-v8": "^5.1.2",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    }
+}

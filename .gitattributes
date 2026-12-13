@@ -1,0 +1,5 @@
+# Prisma guarda un hash de cada migración aplicada: los finales de línea no deben cambiar
+edward-motos-backend/prisma/migrations/**/*.sql text eol=lf
+
+# Los scripts de infra/respaldos se ejecutan dentro de contenedores Linux: un retorno de carro (CR) al final de línea los rompe
+*.sh text eol=lf

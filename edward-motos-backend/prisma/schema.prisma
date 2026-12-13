@@ -1,0 +1,260 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ModuloPermiso {
+  ORDENES_SERVICIO
+  CLIENTES
+  VEHICULOS
+  MARCAS
+  PROCEDIMIENTOS
+  USUARIOS
+  ROLES
+  CONFIGURACION
+  BITACORA
+
+  @@map("modulo_permiso")
+}
+
+enum AccionPermiso {
+  VER
+  CREAR
+  EDITAR
+  INACTIVAR
+  ELIMINAR
+  CAMBIAR_ESTADO
+  CANCELAR
+  GESTIONAR_REPUESTOS
+  TRANSFERIR
+  RESTABLECER_CONTRASENA
+
+  @@map("accion_permiso")
+}
+
+enum EstadoRegistro {
+  ACTIVO
+  INACTIVO
+
+  @@map("estado_registro")
+}
+
+enum MotivoCierreSesion {
+  CIERRE_MANUAL
+  INACTIVIDAD
+  USUARIO_INACTIVADO
+  CAMBIO_CONTRASENA
+
+  @@map("motivo_cierre_sesion")
+}
+
+enum EstadoEvento {
+  PENDIENTE
+  PROCESADO
+  FALLIDO
+
+  @@map("estado_evento")
+}
+
+model Rol {
+  id                 BigInt       @id @default(autoincrement())
+  nombre             String       @db.VarChar(60)
+  descripcion        String?      @db.VarChar(255)
+  esPredeterminado   Boolean      @default(false)
+  fechaCreacion      DateTime     @default(now()) @db.Timestamptz()
+  fechaActualizacion DateTime     @default(now()) @updatedAt @db.Timestamptz()
+  permisos           RolPermiso[]
+  usuarios           Usuario[]
+
+  @@index([fechaCreacion(sort: Desc)], map: "rol_fecha_creacion_idx")
+  @@map("rol")
+}
+
+model Permiso {
+  id     BigInt        @id @default(autoincrement())
+  modulo ModuloPermiso
+  accion AccionPermiso
+  roles  RolPermiso[]
+
+  @@unique([modulo, accion], map: "permiso_modulo_accion_uk")
+  @@map("permiso")
+}
+
+model RolPermiso {
+  rolId     BigInt
+  permisoId BigInt
+  rol       Rol     @relation(fields: [rolId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  permiso   Permiso @relation(fields: [permisoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([rolId, permisoId])
+  @@index([permisoId], map: "rol_permiso_permiso_idx")
+  @@map("rol_permiso")
+}
+
+// El índice parcial usuario_tecnicos_idx solo existe en la migración.
+model Usuario {
+  id                       BigInt              @id @default(autoincrement())
+  nombre                   String              @db.VarChar(120)
+  identificacion           String              @db.VarChar(10)
+  correo                   String              @db.VarChar(254)
+  contrasenaHash           String              @db.VarChar(255)
+  rolId                    BigInt
+  fotoClave                String?             @db.VarChar(255)
+  estado                   EstadoRegistro      @default(ACTIVO)
+  asignableComoTecnico     Boolean             @default(false)
+  requiereCambioContrasena Boolean             @default(true)
+  contrasenaTemporalVence  DateTime?           @db.Timestamptz()
+  intentosFallidos         Int                 @default(0) @db.SmallInt
+  bloqueadoHasta           DateTime?           @db.Timestamptz()
+  // Columna generada por PostgreSQL: solo lectura, nunca se escribe.
+  textoBusqueda            String?             @default(dbgenerated())
+  fechaCreacion            DateTime            @default(now()) @db.Timestamptz()
+  fechaActualizacion       DateTime            @default(now()) @updatedAt @db.Timestamptz()
+  rol                      Rol                 @relation(fields: [rolId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sesiones                 Sesion[]
+  tokensRecuperacion       TokenRecuperacion[]
+
+  @@unique([identificacion], map: "usuario_identificacion_uk")
+  @@unique([correo], map: "usuario_correo_uk")
+  @@index([rolId], map: "usuario_rol_idx")
+  @@index([fechaCreacion(sort: Desc)], map: "usuario_fecha_creacion_idx")
+  @@index([textoBusqueda(ops: raw("gin_trgm_ops"))], type: Gin, map: "usuario_busqueda_trgm")
+  @@map("usuario")
+}
+
+// El índice parcial sesion_usuario_activa_idx solo existe en la migración.
+model Sesion {
+  id                  BigInt              @id @default(autoincrement())
+  usuarioId           BigInt
+  tokenRenovacionHash String              @db.Char(64)
+  activa              Boolean             @default(true)
+  fechaInicio         DateTime            @default(now()) @db.Timestamptz()
+  venceEn             DateTime            @db.Timestamptz()
+  ultimaRenovacion    DateTime?           @db.Timestamptz()
+  fechaCierre         DateTime?           @db.Timestamptz()
+  motivoCierre        MotivoCierreSesion?
+  usuario             Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([tokenRenovacionHash], map: "sesion_token_uk")
+  @@map("sesion")
+}
+
+model TokenRecuperacion {
+  id            BigInt    @id @default(autoincrement())
+  usuarioId     BigInt
+  tokenHash     String    @db.Char(64)
+  venceEn       DateTime  @db.Timestamptz()
+  usadoEn       DateTime? @db.Timestamptz()
+  fechaCreacion DateTime  @default(now()) @db.Timestamptz()
+  usuario       Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([tokenHash], map: "token_recuperacion_token_uk")
+  @@index([usuarioId], map: "token_recuperacion_usuario_idx")
+  @@map("token_recuperacion")
+}
+
+model Cliente {
+  id                 BigInt         @id @default(autoincrement())
+  nombre             String         @db.VarChar(120)
+  identificacion     String         @db.VarChar(10)
+  telefonoPrincipal  String         @db.Char(10)
+  telefonoSecundario String?        @db.Char(10)
+  estado             EstadoRegistro @default(ACTIVO)
+  // Columna generada por PostgreSQL: solo lectura, nunca se escribe.
+  textoBusqueda      String?        @default(dbgenerated())
+  fechaCreacion      DateTime       @default(now()) @db.Timestamptz()
+  fechaActualizacion DateTime       @default(now()) @updatedAt @db.Timestamptz()
+  vehiculos          Vehiculo[]
+
+  @@unique([identificacion], map: "cliente_identificacion_uk")
+  @@index([fechaCreacion(sort: Desc)], map: "cliente_fecha_creacion_idx")
+  @@index([textoBusqueda(ops: raw("gin_trgm_ops"))], type: Gin, map: "cliente_busqueda_trgm")
+  @@map("cliente")
+}
+
+// El índice marca_busqueda_trgm (sobre una expresión) solo existe en la migración.
+model MarcaMotocicleta {
+  id                 BigInt         @id @default(autoincrement())
+  nombre             String         @db.VarChar(60)
+  nombreNormalizado  String         @db.VarChar(60)
+  logoClave          String?        @db.VarChar(255)
+  estado             EstadoRegistro @default(ACTIVO)
+  fechaCreacion      DateTime       @default(now()) @db.Timestamptz()
+  fechaActualizacion DateTime       @default(now()) @updatedAt @db.Timestamptz()
+  vehiculos          Vehiculo[]
+
+  @@unique([nombreNormalizado], map: "marca_nombre_normalizado_uk")
+  @@index([fechaCreacion(sort: Desc)], map: "marca_fecha_creacion_idx")
+  @@map("marca_motocicleta")
+}
+
+// El índice procedimiento_busqueda_trgm (sobre una expresión) solo existe en la migración.
+model Procedimiento {
+  id                 BigInt         @id @default(autoincrement())
+  nombre             String         @db.VarChar(120)
+  nombreNormalizado  String         @db.VarChar(120)
+  estado             EstadoRegistro @default(ACTIVO)
+  fechaCreacion      DateTime       @default(now()) @db.Timestamptz()
+  fechaActualizacion DateTime       @default(now()) @updatedAt @db.Timestamptz()
+
+  @@unique([nombreNormalizado], map: "procedimiento_nombre_normalizado_uk")
+  @@index([fechaCreacion(sort: Desc)], map: "procedimiento_fecha_creacion_idx")
+  @@map("procedimiento")
+}
+
+model Vehiculo {
+  id                 BigInt           @id @default(autoincrement())
+  clienteId          BigInt
+  marcaId            BigInt
+  linea              String           @db.VarChar(60)
+  modelo             Int              @db.SmallInt
+  cilindraje         Int              @db.SmallInt
+  placa              String           @db.VarChar(6)
+  // Columna generada por PostgreSQL: solo lectura, nunca se escribe.
+  textoBusqueda      String?          @default(dbgenerated())
+  fechaCreacion      DateTime         @default(now()) @db.Timestamptz()
+  fechaActualizacion DateTime         @default(now()) @updatedAt @db.Timestamptz()
+  cliente            Cliente          @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  marca              MarcaMotocicleta @relation(fields: [marcaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([placa], map: "vehiculo_placa_uk")
+  @@index([clienteId], map: "vehiculo_cliente_idx")
+  @@index([marcaId], map: "vehiculo_marca_idx")
+  @@index([fechaCreacion(sort: Desc)], map: "vehiculo_fecha_creacion_idx")
+  @@index([textoBusqueda(ops: raw("gin_trgm_ops"))], type: Gin, map: "vehiculo_busqueda_trgm")
+  @@map("vehiculo")
+}
+
+// Una sola fila: la migración exige id = 1.
+model ConfiguracionSistema {
+  id                       Int      @id @default(1) @db.SmallInt
+  tiempoInactividadMinutos Int      @default(60) @db.SmallInt
+  logotipoClave            String?  @db.VarChar(255)
+  fechaActualizacion       DateTime @default(now()) @updatedAt @db.Timestamptz()
+
+  @@map("configuracion_sistema")
+}
+
+// Bandeja de salida hacia MongoDB.
+// El índice parcial evento_pendiente_idx solo existe en la migración.
+model EventoPendiente {
+  id             BigInt       @id @default(autoincrement())
+  tipo           String       @db.VarChar(40)
+  carga          Json
+  estado         EstadoEvento @default(PENDIENTE)
+  intentos       Int          @default(0) @db.SmallInt
+  ultimoError    String?
+  fechaCreacion  DateTime     @default(now()) @db.Timestamptz()
+  fechaProcesado DateTime?    @db.Timestamptz()
+
+  @@map("evento_pendiente")
+}

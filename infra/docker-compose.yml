@@ -1,0 +1,44 @@
+name: edwar-motos
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: edwar-motos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-edwar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edwar_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-edwar_motos}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: al crear la base, el servidor temporal de inicialización solo atiende por socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: edwar-motos-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      # Inicia el replica set la primera vez; después solo consulta su estado
+      test: >
+        mongosh --quiet --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  mongo_data:

@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+# Reportes y artefactos de Playwright
+playwright-report/
+test-results/
+blob-report/
+.env
+.env.*
+!.env.example
+edward-motos-backend/public/
+# Copia en curso de copy-web (se renombra a public al terminar)
+edward-motos-backend/public.tmp-*/
+_frontend-git-backup/
+_backend-git-backup/
+*.log
+.DS_Store
+# Archivos temporales de bloqueo de Word/Office
+~$*
+# Archivos de intercambio de Vim
+*.swp
+# Pruebas temporales del probador adversarial (las borra al terminar)
+*.ataque.test.ts
+*.ataque.test.tsx
+*.ataque.spec.ts
+# Copias en Markdown de los .docx (la fuente oficial son los .docx)
+Documentacion/texto/

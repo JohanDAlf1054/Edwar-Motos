@@ -1,0 +1,32 @@
+{
+    "name": "edwar-motos",
+    "private": true,
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "build:shared": "pnpm --filter @edwar-motos/shared build",
+        "dev:shared": "pnpm --filter @edwar-motos/shared dev",
+        "dev:web": "pnpm build:shared && pnpm --filter edward-motos-frontend dev",
+        "dev:api": "pnpm build:shared && pnpm --filter edward-motos-backend dev",
+        "build:web": "pnpm --filter \"edward-motos-frontend...\" build",
+        "build:api": "pnpm --filter \"edward-motos-backend...\" build",
+        "build:prod": "pnpm build:web && pnpm --filter edward-motos-backend copy-web && pnpm build:api",
+        "test": "pnpm build:shared && pnpm -r --if-present test",
+        "test:api": "pnpm build:shared && pnpm --filter edward-motos-backend test",
+        "test:coverage": "pnpm build:shared && pnpm -r --if-present test:coverage",
+        "test:e2e": "pnpm build:shared && pnpm --filter @edwar-motos/e2e e2e",
+        "e2e:install": "pnpm --filter @edwar-motos/e2e e2e:install",
+        "db:up": "docker compose -f infra/docker-compose.yml up -d",
+        "db:down": "docker compose -f infra/docker-compose.yml down",
+        "db:logs": "docker compose -f infra/docker-compose.yml logs -f"
+    },
+    "packageManager": "pnpm@12.23.0",
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.23.0",
+            "onFail": "download"
+        }
+    }
+}

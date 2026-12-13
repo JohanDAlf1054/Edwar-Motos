@@ -1,0 +1,25 @@
+# Contexto de construcción mínimo: solo lo que la imagen necesita
+.git
+.github
+.claude
+.windsurf
+.agents
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/playwright-report
+**/test-results
+e2e
+infra
+Documentacion
+edward-motos-backend/public
+edward-motos-backend/public.tmp-*
+edward-motos-backend/src/generated
+**/*.md
+**/*.ataque.test.ts
+**/*.ataque.test.tsx
+**/*.ataque.spec.ts
